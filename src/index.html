@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e18">
+<title>BRUZ MANAGER</title>
+<style>
+:root{color-scheme:dark;--bg:#090e18;--panel:#111b2b;--line:#243247;--text:#f4f7fc;--muted:#9baac0;--blue:#77adff;--green:#72dfb6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -12%,#426fc640,transparent 38%),radial-gradient(ellipse at 100% 28%,#2e8c9f20,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}.shell{max-width:920px;margin:auto;padding:28px 20px 60px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px}.brand{font-size:19px;font-weight:750;letter-spacing:.08em}.brand span{color:var(--blue)}.status{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:99px}.hero{margin-bottom:28px}.eyebrow{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}.hero h1{font-size:clamp(32px,7vw,48px);line-height:1.08;letter-spacing:-.045em;margin:10px 0}.hero p{color:var(--muted);max-width:580px;margin:0}.card{background:linear-gradient(145deg,#172337e8,#101827f2);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 22px 60px #0004}.card-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}.igmark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#202b3d;color:#f5f7fb;font-size:25px;font-weight:700}.card h2{font-size:19px;margin:0}.card-head p{color:var(--muted);font-size:13px;margin:3px 0 0}.account{display:none;padding:14px 16px;border:1px solid #72dfb644;background:#72dfb60d;border-radius:16px;margin:16px 0}.account strong{display:block}.account small{color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.primary,.secondary{border:0;border-radius:14px;padding:12px 17px;font-weight:650}.primary{background:#f4f7fc;color:#0a1220}.primary:disabled{opacity:.55;cursor:wait}.secondary{background:#1d2a3e;color:var(--text);border:1px solid var(--line)}.hint{font-size:12px;color:var(--muted);margin-top:17px}.notice{margin-top:14px;color:#f0c88b;font-size:13px;min-height:20px}.footer{margin-top:22px;color:#74839a;font-size:12px;text-align:center}@media(max-width:560px){.shell{padding:22px 15px 44px}.card{padding:19px;border-radius:20px}.top{margin-bottom:28px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><div class="brand">BRUZ <span>MANAGER</span></div><div class="status" id="connection">Tekshirilmoqda…</div></header>
+<section class="hero"><div class="eyebrow">Social workspace</div><h1>Instagram boshqaruvi.<br>Bir joyda.</h1><p>Instagram professional akkauntingizni Meta’ning rasmiy ruxsat oynasi orqali xavfsiz ulang.</p></section>
+<section class="card">
+<div class="card-head"><div class="igmark">◎</div><div><h2>Instagram Business</h2><p>Rasmiy Instagram Login orqali ulanish</p></div></div>
+<div class="account" id="account"><strong id="username"></strong><small id="accountType">Ulangan akkaunt</small></div>
+<div class="actions"><button class="primary" id="connect">Instagram’ni ulash</button><button class="secondary" id="disconnect" hidden>Uzish</button></div>
+<div class="notice" id="notice" role="status"></div>
+<p class="hint">Faqat Professional (Business yoki Creator) akkauntlar qo‘llab-quvvatlanadi. Parolingiz BRUZ MANAGER’ga berilmaydi.</p>
+</section>
+<div class="footer">BRUZ MANAGER · Instagram ma’lumotlari faqat siz ruxsat bergan doirada ishlatiladi.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function refresh(){try{const r=await fetch('/api/instagram?action=status',{credentials:'same-origin'});const d=await r.json();if(!r.ok)throw Error(d.error||'Holatni olish imkoni bo‘lmadi');if(d.connected){$('connection').textContent='Ulangan';$('account').style.display='block';$('username').textContent='@'+d.username;$('accountType').textContent=d.account_type||'Professional akkaunt';$('connect').textContent='Qayta ulash';$('disconnect').hidden=false}else{$('connection').textContent='Ulanmagan';$('account').style.display='none';$('connect').textContent='Instagram’ni ulash';$('disconnect').hidden=true}}catch(e){$('connection').textContent='Sozlash kerak';$('notice').textContent=e.message}}
+$('connect').addEventListener('click',()=>{ $('connect').disabled=true;$('notice').textContent='Instagram rasmiy ruxsat sahifasi ochilmoqda…';location.href='/api/instagram?action=login'});
+$('disconnect').addEventListener('click',async()=>{try{const r=await fetch('/api/instagram?action=logout',{method:'POST',credentials:'same-origin'});const d=await r.json();if(!r.ok)throw Error(d.error||'Uzib bo‘lmadi');$('notice').textContent='Akkaunt uzildi.';await refresh()}catch(e){$('notice').textContent=e.message}});
+const params=new URLSearchParams(location.search);if(params.has('ig')){$('notice').textContent=params.get('ig')==='connected'?'Instagram akkauntingiz muvaffaqiyatli ulandi.': 'Instagram ulanishi yakunlanmadi.';history.replaceState({},'',location.pathname)}refresh();
+</script>
+</body>
+</html>
