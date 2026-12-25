@@ -12,7 +12,9 @@ function cookies(req) {
 }
 function setCookie(res, name, value, maxAge) {
   const parts = [name + "=" + encodeURIComponent(value), "Path=/", "HttpOnly", "Secure", "SameSite=Lax", "Max-Age=" + maxAge];
-  res.setHeader("Set-Cookie", [...(res.getHeader("Set-Cookie") || []), parts.join("; ")]);
+  const previous = res.getHeader("Set-Cookie");
+  const headers = previous ? (Array.isArray(previous) ? previous : [previous]) : [];
+  res.setHeader("Set-Cookie", [...headers, parts.join("; ")]);
 }
 function clearCookie(res, name) {
   setCookie(res, name, "", 0);
