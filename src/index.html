@@ -215,9 +215,14 @@ body.ai-open .ai-compose{position:sticky;bottom:0;width:100%;max-width:900px;mar
 body.ai-open .ai-compose-box{min-height:66px;border-radius:25px;padding:12px 13px 12px 20px;background:rgba(36,41,50,.96);border:1px solid rgba(190,202,222,.22);box-shadow:0 14px 45px #0004}
 body.ai-open .ai-compose-box textarea{font-size:15px;min-height:30px}body.ai-open .ai-send{width:42px;height:42px}body.ai-open .ai-hint{font-size:10px}
 body.ai-open #ai-history-panel,body.ai-open #ai-plugins-panel,body.ai-open #ai-settings-panel{padding:22px 18px;overflow:auto}body.ai-open #ai-history-panel .glass,body.ai-open #ai-plugins-panel .glass,body.ai-open #ai-settings-panel .glass{width:100%;max-width:820px;margin:0 auto}
-@media(min-width:900px){body.ai-open .ai-messages{padding-top:45px}body.ai-open .ai-compose{padding-bottom:28px}}.ai-tool-icon img{width:27px;height:27px;object-fit:contain;display:block}.ai-tool-card{transition:transform .25s ease,border-color .25s ease}.ai-tool-card:hover{transform:translateY(-3px);border-color:rgba(120,170,255,.35)}\n</style>
+@media(min-width:900px){body.ai-open .ai-messages{padding-top:45px}body.ai-open .ai-compose{padding-bottom:28px}}.ai-tool-icon img{width:27px;height:27px;object-fit:contain;display:block}.ai-tool-card{transition:transform .25s ease,border-color .25s ease}.ai-tool-card:hover{transform:translateY(-3px);border-color:rgba(120,170,255,.35)}\n
+/* Instagram sign-in gate */
+.auth-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 20% 0,rgba(76,124,220,.25),transparent 45%),#080d16}.auth-card{width:min(420px,100%);padding:28px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,rgba(28,39,58,.96),rgba(14,21,33,.96));box-shadow:0 25px 80px rgba(0,0,0,.45);text-align:center}.auth-logo{width:62px;height:62px;object-fit:cover;border-radius:19px;margin:0 auto 18px;display:block}.auth-card h1{font-size:27px;margin:0 0 9px}.auth-card p{color:var(--muted);font-size:12px;line-height:1.7}.auth-instagram{width:100%;margin-top:17px;padding:14px;border:0;border-radius:15px;background:linear-gradient(110deg,#7b49b8,#d34b79,#e58a46);color:white;font-weight:800}.auth-note{font-size:10px!important;margin-top:14px}
+</style>
 </head>
 <body>
+<div id="authGate" class="auth-gate"><section class="auth-card"><img class="auth-logo" src="/bruz-logo.jpg" alt="BRUZ"><div class="eyebrow">BRUZ MANAGER</div><h1>Instagram bilan kirish</h1><p>Davom etish uchun Instagram akkauntingizni rasmiy Meta ruxsat oynasi orqali ulang.</p><button id="authInstagramButton" class="auth-instagram" type="button" onclick="startInstagramLogin()">Instagram orqali davom etish</button><p class="auth-note">Parolingiz BRUZ MANAGER’ga kiritilmaydi. U faqat Instagram’ning rasmiy sahifasida ishlatiladi.</p></section></div>
+
 <div class="ambient" aria-hidden="true"></div>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
 <symbol id="i-logo" viewBox="0 0 40 40"><path d="M10 6v28M10 7h12a7 7 0 0 1 0 14H10m0 0h13a7 7 0 0 1 0 14H10" fill="none" stroke="white" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -292,13 +297,15 @@ function go(id){var target=document.getElementById(id);if(!target||!target.class
 function toast(message){var el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(function(){el.classList.remove("show")},2300)}
 
 async function refreshInstagramStatus(){
+ const gate=document.getElementById("authGate");
  const badge=document.getElementById("igStatusBadge"),name=document.getElementById("igAccountName"),connect=document.getElementById("igConnectButton"),disconnect=document.getElementById("igDisconnectButton");
  if(!badge||!name)return;
  try{const response=await fetch("/api/instagram?action=status",{credentials:"same-origin",cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Status tekshiruvi bajarilmadi");
- if(data.connected){badge.textContent="Ulangan";badge.classList.remove("wait");name.textContent="@"+data.username+" · "+(data.account_type||"Professional");connect.textContent="Qayta ulash";disconnect.hidden=false}
+ if(data.connected){if(gate)gate.remove();badge.textContent="Ulangan";badge.classList.remove("wait");name.textContent="@"+data.username+" · "+(data.account_type||"Professional");connect.textContent="Qayta ulash";disconnect.hidden=false}
  else{badge.textContent="Ulanmagan";badge.classList.add("wait");name.textContent="Instagram akkaunti ulanmagan";connect.textContent="Instagram’ni ulash";disconnect.hidden=true}
  }catch(error){badge.textContent="Sozlash kerak";badge.classList.add("wait");name.textContent=error.message||"API bilan aloqa yo‘q"}
 }
+function startInstagramLogin(){window.location.href="/api/instagram?action=login"}
 function startInstagramOAuth(){var button=document.getElementById("igConnectButton");button.disabled=true;button.textContent="Instagram ochilmoqda…";window.location.href="/api/instagram?action=login"}
 async function disconnectInstagram(){try{const response=await fetch("/api/instagram?action=logout",{method:"POST",credentials:"same-origin"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Akkauntni uzib bo‘lmadi");toast("Instagram akkaunti uzildi");await refreshInstagramStatus()}catch(error){toast(error.message||"Xatolik yuz berdi")}}
 async function scriptGen(){
